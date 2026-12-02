@@ -5714,3 +5714,23 @@ test("slop-gradient catches Flutter SweepGradient and SwiftUI EllipticalGradient
     [],
   );
 });
+
+test("hover-only catches Vue, Svelte and Angular mouseenter handlers (issue #515)", () => {
+  const lines = (src, file, kind = "mobile") =>
+    scanSource(src, file, { kind }).filter((f) => f.rule === "hover-only").map((f) => f.line);
+  assert.deepStrictEqual(lines('<div @mouseenter="show = true">?</div>\n', "Tip.vue"), [1]);
+  assert.deepStrictEqual(lines('<div @mouseover="show = true">?</div>\n', "Tip.vue"), [1]);
+  assert.deepStrictEqual(lines('<div v-on:mouseenter="show = true">?</div>\n', "Tip.vue"), [1]);
+  assert.deepStrictEqual(lines('<div on:mouseenter={open}>?</div>\n', "Tip.svelte"), [1]);
+  assert.deepStrictEqual(lines('<div onmouseenter={open}>?</div>\n', "Tip.svelte"), [1]);
+  assert.deepStrictEqual(lines('<div onmouseover="open()">?</div>\n', "Tip.html"), [1]);
+  assert.deepStrictEqual(lines('<div (mouseenter)="show = true">?</div>\n', "tip.component.html"), [1]);
+  assert.deepStrictEqual(lines('<div (mouseover)="show = true">?</div>\n', "tip.component.html"), [1]);
+  assert.deepStrictEqual(lines('<View onMouseEnter={open} />\n', "Tip.tsx"), [1]);
+  assert.deepStrictEqual(lines('<div @click="open">?</div>\n', "Tip.vue"), []);
+  assert.deepStrictEqual(lines('<div on:click={open}>?</div>\n', "Tip.svelte"), []);
+  assert.deepStrictEqual(lines('<div (click)="open()">?</div>\n', "tip.component.html"), []);
+  assert.deepStrictEqual(lines('<div @mouseleave="close">?</div>\n', "Tip.vue"), []);
+  assert.deepStrictEqual(lines('<div @mouseenter="show = true">?</div>\n<style>@media (hover: hover) { div:hover {} }</style>\n', "Tip.vue"), []);
+  assert.deepStrictEqual(lines('<div @mouseenter="show = true">?</div>\n', "Tip.vue", "web"), []);
+});
