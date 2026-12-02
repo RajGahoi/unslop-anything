@@ -5714,3 +5714,14 @@ test("slop-gradient catches Flutter SweepGradient and SwiftUI EllipticalGradient
     [],
   );
 });
+
+test("zoom-disabled misses user-scalable=false and an upper-case NO (issue #514)", () => {
+  const lines = (src, file = "index.html") =>
+    scanSource(src, file, { kind: "web" }).filter((f) => f.rule === "zoom-disabled").map((f) => f.line);
+  assert.deepStrictEqual(lines('<meta name="viewport" content="width=device-width, user-scalable=false">\n'), [1]);
+  assert.deepStrictEqual(lines('<meta name="viewport" content="width=device-width, user-scalable=NO">\n'), [1]);
+  assert.deepStrictEqual(lines('<meta name="viewport" content="width=device-width, USER-SCALABLE=no">\n'), [1]);
+  assert.deepStrictEqual(lines('<meta name="viewport" content="width=device-width, user-scalable=yes">\n'), []);
+  assert.deepStrictEqual(lines('<meta name="viewport" content="width=device-width, user-scalable=1">\n'), []);
+  assert.deepStrictEqual(lines('<meta name="viewport" content="width=device-width, user-scalable=device-width">\n'), []);
+});
